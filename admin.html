@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>SA CREATE Admin — Users & Credits</title>
+<link rel="icon" href="logo.png">
+<style>body{font-family:system-ui,sans-serif;margin:0;padding:24px;background:#f4f7fc;color:#232946}
+h1{font-size:22px}.card{background:#fff;border:1px solid #dbe2f5;border-radius:16px;padding:18px;margin:16px 0}
+input,button{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid #c6cfee}
+button{background:linear-gradient(120deg,#5db9f5,#b07fe8,#eda3c8);color:#fff;border:0;font-weight:800;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px;border-bottom:1px solid #e6ebfa}
+#msg{color:#5b6486}</style></head><body>
+<h1>SA CREATE Admin — Users &amp; Credits</h1>
+<div class="card" id="loginCard">
+ <p>Login with <b>sqaagency@gmail.com</b> email code.</p>
+ <input id="email" type="email" value="sqaagency@gmail.com" autocomplete="email">
+ <button id="sendBtn" type="button">Send code</button>
+ <span id="codeRow" style="display:none"><input id="code" inputmode="numeric" maxlength="6" placeholder="6-digit code">
+ <button id="verifyBtn" type="button">Verify</button></span>
+ <p id="msg" role="status"></p>
+</div>
+<div class="card" id="panel" style="display:none">
+ <h2>Adjust credits</h2>
+ <input id="adjEmail" type="email" placeholder="user@email.com">
+ <input id="adjAmount" type="number" placeholder="+10 or -5" style="width:110px">
+ <button id="adjBtn" type="button">Apply</button>
+ <button id="refreshBtn" type="button">Refresh</button>
+ <h2>Users</h2><div id="users"></div>
+ <h2>Recent credit activity</h2><div id="ledger"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+var sb=window.supabase.createClient("https://vrguzimexivngemtffxe.supabase.co","sb_publishable_y8SE08yxx42L0ZnGAH-yxg_i87uZpO0");
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+$("sendBtn").onclick=function(){
+  sb.auth.signInWithOtp({email:$("email").value.trim().toLowerCase(),options:{shouldCreateUser:true}}).then(function(r){
+    $("msg").textContent=r.error?r.error.message:"Code sent. Check inbox.";
+    if(!r.error)$("codeRow").style.display="inline";
+  });
+};
+$("verifyBtn").onclick=function(){
+  sb.auth.verifyOtp({email:$("email").value.trim().toLowerCase(),token:$("code").value.trim(),type:"email"}).then(function(r){
+    if(r.error){$("msg").textContent=r.error.message;return;}
+    load();
+  });
+};
+$("adjBtn").onclick=function(){
+  sb.rpc("sa_create_admin_adjust",{p_email:$("adjEmail").value.trim(),p_amount:parseInt($("adjAmount").value,10)}).then(function(r){
+    $("msg").textContent=r.error?r.error.message:"Done. New balance: "+r.data.balance; load();
+  });
+};
+$("refreshBtn").onclick=load;
+function load(){
+  sb.auth.getSession().then(function(r){
+    var u=r.data.session&&r.data.session.user;
+    if(!u)return;
+    if(u.email!=="sqaagency@gmail.com"){$("msg").textContent="Admin only: sqaagency@gmail.com";return;}
+    $("panel").style.display="block";
+    sb.from("sa_create_profiles").select("email,balance,referral_code,created_at").order("created_at",{ascending:false}).limit(200)
+    .then(function(res){
+      if(res.error){$("users").textContent=res.error.message;return;}
+      $("users").innerHTML="<table><tr><th>Email</th><th>Credits</th><th>Referral</th><th>Joined</th></tr>"+
+        res.data.map(function(p){return"<tr><td>"+esc(p.email)+"</td><td>"+p.balance+"</td><td>"+esc(p.referral_code)+"</td><td>"+esc(p.created_at)+"</td></tr>";}).join("")+"</table>";
+    });
+    sb.from("sa_create_ledger").select("user_id,amount,reason,created_at").order("created_at",{ascending:false}).limit(100)
+    .then(function(res){
+      if(res.error){$("ledger").textContent=res.error.message;return;}
+      $("ledger").innerHTML="<table><tr><th>Amount</th><th>Reason</th><th>When</th></tr>"+
+        res.data.map(function(l){return"<tr><td>"+l.amount+"</td><td>"+esc(l.reason)+"</td><td>"+esc(l.created_at)+"</td></tr>";}).join("")+"</table>";
+    });
+  });
+}
+load();
+</script></body></html>

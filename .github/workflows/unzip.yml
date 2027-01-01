@@ -1,0 +1,26 @@
+name: Unzip upload
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '*.zip'
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip and commit
+        run: |
+          set -e
+          shopt -s nullglob
+          zips=(*.zip)
+          if [ ${#zips[@]} -eq 0 ]; then echo 'No zip found'; exit 0; fi
+          for z in "${zips[@]}"; do echo "Unzipping $z"; unzip -o "$z"; rm "$z"; done
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          if git diff --cached --quiet; then echo 'No changes'; exit 0; fi
+          git commit -m 'Unzip uploaded package'
+          git push

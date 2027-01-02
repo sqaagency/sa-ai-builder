@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Login or create your free SA CREATE account with an email code.">
+<link rel="icon" type="image/png" href="logo.png"><link rel="apple-touch-icon" href="logo.png">
+<title>Login — SA CREATE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css"></head><body><header>
+<a class="logo" href="index.html"><span class="mark"><img src="logo.png" alt="SA CREATE logo"></span><span><b>SA CREATE</b><small>✦ AI Website Builder ✦</small></span></a>
+<nav class="mainnav" aria-label="Main"><a href="index.html">Home</a><a href="builder.html">Builder</a><a href="templates.html">Templates</a><a href="pricing.html">Pricing</a><a href="dashboard.html">My Projects</a></nav><div class="spacer"></div>
+<span id="authArea" style="display:inline-flex;gap:8px;align-items:center"></span></header>
+<main><div class="auth-wrap">
+<h1>SA CREATE</h1>
+<p>Login or create your free account with an email code. No password to remember.</p>
+<div class="credits-note"><b>Free credits:</b> 10 every day + 5 on your first account. Invite a friend — you both get +10.</div>
+<label for="authEmail">Email</label>
+<input id="authEmail" type="email" autocomplete="email" placeholder="you@gmail.com">
+<label for="authRef">Referral code (optional)</label>
+<input id="authRef" type="text" autocomplete="off" placeholder="e.g. AB12CD34">
+<button class="btn primary" id="sendCodeBtn" type="button">Send code to my email</button>
+<div id="codeRow" style="display:none">
+<label for="authCode">6-digit code</label>
+<input id="authCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">
+<button class="btn primary" id="verifyBtn" type="button">Verify &amp; continue</button>
+</div>
+<p id="authMsg" role="status"></p>
+<p style="font-size:12px">Temporary / disposable email addresses are not allowed.</p>
+</div></main><footer class="site"><div class="in">
+<a class="logo" href="index.html"><span class="mark"><img src="logo.png" alt=""></span><span><b>SA CREATE</b></span></a>
+<nav><a href="builder.html">Builder</a><a href="templates.html">Templates</a><a href="pricing.html">Pricing</a><a href="dashboard.html">My Projects</a><a href="login.html">Login</a></nav>
+<div class="spacer"></div><span>10 free credits daily · Invite a friend, +10 each</span>
+</div></footer><div class="toast" id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/auth.js"></script>
+<script>document.body.setAttribute("data-page","login");</script></body></html>

@@ -20,6 +20,7 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--fain
 .pay img{max-width:180px;border-radius:12px;border:1px solid var(--line2);display:block;margin-top:8px}
 #msg{color:var(--muted);font-weight:700}.scroll{overflow-x:auto}
 @media(max-width:760px){.grid2{grid-template-columns:1fr}.wrap{padding:18px 14px 50px}}
+@media(max-width:640px){.wrap{padding:16px 14px 44px}.wrap>h1{font-size:27px;line-height:1.15;margin:6px 0 8px}.card{padding:17px;border-radius:16px}.card h2{font-size:18px}.row{flex-direction:column;align-items:stretch}.row>*{flex:none;width:100%}button{width:100%;margin-top:10px}.pay img{max-width:100%}table{font-size:12.5px}th,td{padding:8px 6px;word-break:break-word}.scroll{-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px}#adjAmount{width:100%!important}}
 </style></head><body>
 <header><a class="logo" href="index.html"><span class="mark"><img src="logo-mark.png" alt=""></span><span><b>SA CREATE</b><small>Admin Panel</small></span></a><nav class="mainnav"><a href="index.html">Home</a><a href="builder.html">Builder</a><a href="dashboard.html">My Projects</a><a href="pricing.html">Pricing</a></nav></header>
 <div class="wrap"><h1>Admin — Payments, Users &amp; Credits</h1><p class="sub">Payment screenshot dekho, Approve karo — chosen plan ke credits user ko auto mil jayenge aur plan 30 din activate ho jayega.</p>
@@ -42,8 +43,8 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--fain
  <button id="planBtn" type="button">Activate plan</button>
  <button id="refreshBtn" type="button">Refresh</button>
  <p style="color:var(--muted)">Manual plan activate par credits foran add + 30 din expiry.</p></div></div>
- <div class="card"><h2>Users</h2><div class="scroll" id="users"></div></div>
- <div class="card"><h2>Recent credit activity</h2><div class="scroll" id="ledger"></div></div></div></div>
+ <div class="card"><h2>Users</h2><div class="scroll" id="users" class="scroll"></div></div>
+ <div class="card"><h2>Recent credit activity</h2><div class="scroll" id="ledger" class="scroll"></div></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 var sb=window.supabase.createClient("https://vrguzimexivngemtffxe.supabase.co","sb_publishable_y8SE08yxx42L0ZnGAH-yxg_i87uZpO0");

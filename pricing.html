@@ -44,7 +44,8 @@
 <p id="pfMsg" style="color:var(--muted)"></p>
 <button class="btn primary" type="submit" style="width:100%">Submit payment proof</button>
 </form>
-<style>#payForm label{display:block;font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);margin:14px 0 6px}#payForm input,#payForm select{width:100%;font:inherit;padding:12px 14px;border-radius:12px;border:1px solid var(--line2);background:#fff;color:var(--text)}</style>
+<style>#payForm label{display:block;font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);margin:14px 0 6px}#payForm input,#payForm select{width:100%;font:inherit;font-size:16px;min-width:0;padding:12px 14px;border-radius:12px;border:1px solid var(--line2);background:#fff;color:var(--text)}[data-copy]{width:100%;margin-top:10px}@media(max-width:640px){#payForm{margin:16px 0 44px!important;padding:19px}#payForm h3{margin-top:0}}
+</style>
 <script>
 document.querySelectorAll("[data-copy]").forEach(function(b){b.onclick=function(){navigator.clipboard.writeText(b.getAttribute("data-copy"));b.textContent="Copied";setTimeout(function(){b.textContent="Copy IBAN";},1500);};});
 (function(){

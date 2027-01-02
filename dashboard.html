@@ -5,19 +5,24 @@
 <title>My Projects — SA CREATE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css"></head><body><header>
-<a class="logo" href="index.html"><span class="mark"><img src="logo.png" alt="SA CREATE logo"></span><span><b>SA CREATE</b><small>✦ AI Website Builder ✦</small></span></a>
+<link rel="stylesheet" href="assets/site.css"></head><body data-require-login="dashboard.html"><header>
+<a class="logo" href="index.html"><span class="mark"><img src="logo-mark.png" alt="SA CREATE logo"></span><span><b>SA CREATE</b><small>✦ AI Website Builder ✦</small></span></a>
 <nav class="mainnav" aria-label="Main"><a href="index.html">Home</a><a href="builder.html">Builder</a><a href="templates.html">Templates</a><a href="pricing.html">Pricing</a><a href="dashboard.html" class=on>My Projects</a></nav><div class="spacer"></div>
 <span id="authArea" style="display:inline-flex;gap:8px;align-items:center"></span></header>
 <main>
 <div class="dash-head"><h1>My <em>Projects</em></h1><div class="spacer"></div>
 <span class="pill" id="creditPill"><i></i><span id="creditText">Credits: …</span></span>
-<button class="btn" id="inviteBtn2" type="button">Invite +10</button>
 <a class="btn primary" href="builder.html">+ New website</a></div>
 <p style="color:var(--muted)" id="dashNote">Projects are saved in this browser. Open one to keep editing it in the builder.</p>
-<div class="proj-grid" id="projGrid"></div>
+<div class="dash-layout"><div class="proj-grid" id="projGrid" style="padding:26px 0 0"></div>
+<aside class="card invite-side"><span class="plan-tag">Invite &amp; earn</span>
+<h3 style="margin:12px 0 6px">Invite friends, get +10 each</h3>
+<p>Share your personal link. When a friend creates an account, you both receive <b>+10 credits</b>.</p>
+<input id="inviteLink" readonly value="Login to get your invite link">
+<button class="btn primary" id="inviteBtn2" type="button" style="width:100%">Share invite link</button>
+<p style="margin-top:14px">Your plan: <b id="planText">Free</b><br><a href="pricing.html">See plans →</a></p></aside></div>
 </main><footer class="site"><div class="in">
-<a class="logo" href="index.html"><span class="mark"><img src="logo.png" alt=""></span><span><b>SA CREATE</b></span></a>
+<a class="logo" href="index.html"><span class="mark"><img src="logo-mark.png" alt=""></span><span><b>SA CREATE</b></span></a>
 <nav><a href="builder.html">Builder</a><a href="templates.html">Templates</a><a href="pricing.html">Pricing</a><a href="dashboard.html">My Projects</a><a href="login.html">Login</a></nav>
 <div class="spacer"></div><span>10 free credits daily · Invite a friend, +10 each</span>
 </div></footer><div class="toast" id="toast" role="status"></div>
@@ -49,6 +54,8 @@ function render(){
 render();
 if(window.SA_AUTH)SA_AUTH.onChange(function(user,profile){
  document.getElementById("creditText").textContent=user?("Credits: "+(profile?profile.balance:"…")):"Login for free credits";
+ if(profile){document.getElementById("inviteLink").value=location.origin+location.pathname.replace(/[^/]*$/,"")+"?ref="+profile.referral_code;
+ document.getElementById("planText").textContent=(profile.plan||"free")+(profile.plan_expires_at?(" · until "+new Date(profile.plan_expires_at).toLocaleDateString()):"");}
  if(!user)document.getElementById("dashNote").innerHTML='Projects are saved in this browser. <a href="login.html"><b>Login</b></a> to get 10 free credits daily.';
 });
 document.getElementById("inviteBtn2").onclick=function(){

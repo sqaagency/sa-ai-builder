@@ -4,7 +4,7 @@
 <link rel="icon" href="logo.png">
 <style>body{font-family:system-ui,sans-serif;margin:0;padding:24px;background:#f4f7fc;color:#232946}
 h1{font-size:22px}.card{background:#fff;border:1px solid #dbe2f5;border-radius:16px;padding:18px;margin:16px 0}
-input,button{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid #c6cfee}
+input,button,select{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid #c6cfee}
 button{background:linear-gradient(120deg,#5db9f5,#b07fe8,#eda3c8);color:#fff;border:0;font-weight:800;cursor:pointer}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px;border-bottom:1px solid #e6ebfa}
 #msg{color:#5b6486}</style></head><body>
@@ -18,11 +18,16 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
  <p id="msg" role="status"></p>
 </div>
 <div class="card" id="panel" style="display:none">
- <h2>Adjust credits</h2>
+ <h2>Give credits</h2>
  <input id="adjEmail" type="email" placeholder="user@email.com">
  <input id="adjAmount" type="number" placeholder="+10 or -5" style="width:110px">
- <button id="adjBtn" type="button">Apply</button>
+ <button id="adjBtn" type="button">Apply credits</button>
+ <h2>Set paid plan</h2>
+ <input id="planEmail" type="email" placeholder="user@email.com">
+ <select id="planSel"><option value="free">Free</option><option value="starter">Starter — Rs 499 · 100 credits</option><option value="pro">Pro — Rs 999 · 300 credits</option><option value="studio">Studio — Rs 1,999 · 800 credits</option></select>
+ <button id="planBtn" type="button">Activate plan</button>
  <button id="refreshBtn" type="button">Refresh</button>
+ <p>Plan activate karne se credits foran add + 30 din expiry set ho jati hai. Pehle Supabase mein <b>plans-setup.sql</b> run karna zaroori hai.</p>
  <h2>Users</h2><div id="users"></div>
  <h2>Recent credit activity</h2><div id="ledger"></div>
 </div>
@@ -48,18 +53,24 @@ $("adjBtn").onclick=function(){
     $("msg").textContent=r.error?r.error.message:"Done. New balance: "+r.data.balance; load();
   });
 };
+$("planBtn").onclick=function(){
+  sb.rpc("sa_create_admin_set_plan",{p_email:$("planEmail").value.trim(),p_plan:$("planSel").value}).then(function(r){
+    $("msg").textContent=r.error?r.error.message:("Plan active: "+r.data.plan+" · balance "+r.data.balance); load();
+  });
+};
 $("refreshBtn").onclick=load;
+window.fillUser=function(e){$("adjEmail").value=e;$("planEmail").value=e;window.scrollTo({top:0,behavior:"smooth"});};
 function load(){
   sb.auth.getSession().then(function(r){
     var u=r.data.session&&r.data.session.user;
     if(!u)return;
     if(u.email!=="sqaagency@gmail.com"){$("msg").textContent="Admin only: sqaagency@gmail.com";return;}
     $("panel").style.display="block";
-    sb.from("sa_create_profiles").select("email,balance,referral_code,created_at").order("created_at",{ascending:false}).limit(200)
+    sb.from("sa_create_profiles").select("email,balance,referral_code,created_at,plan,plan_expires_at").order("created_at",{ascending:false}).limit(200)
     .then(function(res){
       if(res.error){$("users").textContent=res.error.message;return;}
-      $("users").innerHTML="<table><tr><th>Email</th><th>Credits</th><th>Referral</th><th>Joined</th></tr>"+
-        res.data.map(function(p){return"<tr><td>"+esc(p.email)+"</td><td>"+p.balance+"</td><td>"+esc(p.referral_code)+"</td><td>"+esc(p.created_at)+"</td></tr>";}).join("")+"</table>";
+      $("users").innerHTML="<table><tr><th>Email</th><th>Credits</th><th>Plan</th><th>Referral</th><th>Joined</th></tr>"+
+        res.data.map(function(p){return"<tr><td>"+esc(p.email)+"</td><td>"+p.balance+"</td><td>"+esc(p.referral_code)+"</td><td>"+esc(p.created_at)+"</td><td><button type=\"button\" onclick=\"fillUser(\'"+esc(p.email)+"\')\">Credits / Plan</button></td></tr>";}).join("")+"</table>";
     });
     sb.from("sa_create_ledger").select("user_id,amount,reason,created_at").order("created_at",{ascending:false}).limit(100)
     .then(function(res){

@@ -5,7 +5,7 @@ a{color:inherit}button{font:inherit;cursor:pointer}:focus-visible{outline:2px so
 header{display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.66);backdrop-filter:blur(16px) saturate(1.5);position:sticky;top:0;z-index:30}
 .logo{display:flex;align-items:center;gap:11px;text-decoration:none}
 .mark{width:46px;height:46px;border-radius:14px;overflow:hidden;position:relative;background:#fff;border:1px solid var(--line2);box-shadow:0 8px 22px rgba(125,140,240,.28);flex:none}
-.mark img{position:absolute;left:50%;top:40%;width:215%;max-width:none;transform:translate(-50%,-50%)}
+.mark img{width:100%;height:100%;object-fit:contain;display:block;padding:3px}
 .logo b{font-family:Cinzel,serif;font-size:20px;font-weight:800;letter-spacing:.14em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
 .logo small{display:block;color:var(--muted);font-size:10.5px;font-weight:800;letter-spacing:.32em;text-transform:uppercase}
 .mainnav{display:flex;gap:4px;align-items:center;margin-left:10px}
@@ -90,3 +90,16 @@ footer.site nav{display:flex;gap:16px;flex-wrap:wrap}footer.site a{text-decorati
 @media(max-width:900px){.grid,.steps,.price-grid,.proj-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:860px){header{flex-wrap:wrap}.mainnav{order:3;width:100%;overflow-x:auto;margin-left:0}.logo small{display:none}}
 @media(max-width:600px){.grid,.steps,.price-grid,.proj-grid{grid-template-columns:1fr}.hero{padding-top:44px}.pill{display:none}}
+
+/* v2 professional polish */
+header{box-shadow:0 10px 34px rgba(110,120,210,.10)}
+.card,.step,.promptbox,.auth-wrap{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.card:hover{transform:translateY(-3px);box-shadow:0 26px 55px rgba(110,120,210,.22)}
+.btn{transition:transform .15s ease,box-shadow .15s ease}.btn:hover{transform:translateY(-1px)}
+.plan-tag{display:inline-block;padding:4px 11px;border-radius:999px;background:var(--grad);color:#fff;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.price-grid.four{grid-template-columns:repeat(4,1fr)}
+.dash-layout{display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start;padding-bottom:60px}
+.invite-side{position:sticky;top:92px}
+.invite-side input{width:100%;border:1px solid var(--line2);border-radius:11px;padding:10px 12px;font:inherit;font-size:13px;background:#fff;color:var(--text);margin:10px 0}
+@media(max-width:1000px){.price-grid.four{grid-template-columns:1fr 1fr}.dash-layout{grid-template-columns:1fr}.invite-side{position:static}}
+@media(max-width:600px){.price-grid.four{grid-template-columns:1fr}}

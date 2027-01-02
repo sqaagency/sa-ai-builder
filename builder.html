@@ -54,7 +54,7 @@
     background:#fff;border:1px solid var(--line2);
     box-shadow:0 8px 22px rgba(125,140,240,.28), inset 0 1px 0 #fff;
   }
-  .mark img{position:absolute;left:50%;top:40%;width:215%;max-width:none;transform:translate(-50%,-50%);display:block}
+  .mark img{width:100%;height:100%;object-fit:contain;display:block;padding:3px}
   .logo b{font-family:"Cinzel",serif;font-size:20px;font-weight:800;letter-spacing:.14em;white-space:nowrap;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
   
   .logo small{display:block;color:var(--muted);font-size:10.5px;font-weight:800;letter-spacing:.32em;text-transform:uppercase;margin-top:1px}
@@ -267,11 +267,11 @@
 #authClose{position:absolute;top:12px;right:12px;border:0;background:transparent;font-size:22px;color:var(--muted);min-height:36px;width:36px}
 .credits-note{background:linear-gradient(120deg,rgba(93,185,245,.16),rgba(237,163,200,.20));border:1px solid var(--line2);border-radius:13px;padding:11px 13px;font-size:13px;color:var(--muted)}
 </style></head>
-<body>
+<body data-require-login="builder.html">
 
 <header>
   <a class="logo" href="index.html" style="text-decoration:none;color:inherit">
-    <div class="mark"><img src="logo.png" alt="SA CREATE logo"></div>
+    <div class="mark"><img src="logo-mark.png" alt="SA CREATE logo"></div>
     <div>
       <b>SA CREATE</b>
       <small>✦ AI Website Builder ✦</small>

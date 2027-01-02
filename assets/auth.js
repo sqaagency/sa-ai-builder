@@ -15,18 +15,10 @@ function render(){
   var area=$("authArea"); if(!area)return;
   if(!user){area.innerHTML='<a class="btn small" href="login.html" style="text-decoration:none">Log in</a><a class="btn small primary" href="login.html" style="text-decoration:none">Get started</a>'; notify(); return;}
   var bal=profile?profile.balance:"…";
-  area.innerHTML='<span class="pill" title="Credits"><i></i>'+bal+' credits</span>'+
-    '<button class="btn small" id="inviteBtn" type="button">Invite +10</button>'+
+  var plan=(profile&&profile.plan)?profile.plan:'free';
+  area.innerHTML='<span class="pill" title="Credits"><i></i>'+bal+' credits · '+plan+'</span>'+
     '<button class="btn small" id="logoutBtn" type="button">Logout</button>';
   $("logoutBtn").onclick=function(){sb.auth.signOut().then(function(){user=null;profile=null;render();toast("Logged out");});};
-  $("inviteBtn").onclick=function(){
-    if(!profile)return;
-    var link=location.origin+location.pathname.replace(/[^/]*$/,"")+"?ref="+profile.referral_code;
-    var msg="Join SA CREATE — AI Website Builder with my invite and get 10 free credits: "+link;
-    if(navigator.share){navigator.share({title:"SA CREATE",text:msg,url:link}).catch(function(){});}
-    else if(navigator.clipboard){navigator.clipboard.writeText(link).then(function(){toast("Invite link copied — friend joins, you both get +10 credits");});}
-    else toast(link);
-  };
 }
 function openModal(msg){
   var m=$("authModal"); if(!m){location.href="login.html";return;} m.classList.add("on");
@@ -116,6 +108,8 @@ document.addEventListener("DOMContentLoaded",function(){
     sb.auth.getSession().then(function(res){
       user=res.data.session?res.data.session.user:null;
       render();
+      var gate=document.body.getAttribute("data-require-login");
+      if(gate&&!user){location.href="login.html?next="+encodeURIComponent(gate);return;}
       if(user)ensureProfile().catch(function(){});
     });
     sb.auth.onAuthStateChange(function(_e,session){

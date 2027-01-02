@@ -129,6 +129,7 @@
   }
   .tpl:hover:not(:disabled){border-color:var(--violet);background:var(--panel2);box-shadow:0 12px 28px rgba(125,140,240,.20);transform:translateY(-2px)}
   .tpl svg{color:var(--violet)}
+  .tpl img{width:calc(100% + 24px);height:64px;object-fit:cover;border-radius:13px 13px 0 0;margin:-12px -12px 8px;display:block}
   .tpl b{font-size:13.5px}
   .tpl span{font-size:11.5px;color:var(--faint);line-height:1.35}
 
@@ -364,8 +365,9 @@
       </div>
       <span class="proj-title" id="projTitle"></span>
       <div class="spacer"></div>
-      <button class="btn small" id="copyBtn" type="button" disabled>Copy code</button>
-      <button class="btn small" id="downloadBtn" type="button" disabled>Download HTML</button>
+      <button class="btn small" id="copyBtn" type="button" disabled>🔒 Copy code</button>
+      <button class="btn small" id="downloadBtn" type="button" disabled>🔒 Download HTML</button>
+      <button class="btn small" id="githubBtn" type="button" disabled>🔒 Export to GitHub</button>
     </div>
 
     <div class="stage" id="stage">
@@ -377,7 +379,11 @@
         </div>
         <iframe id="preview" title="Website preview" sandbox="allow-scripts allow-modals" hidden></iframe>
       </div>
-      <div class="codeview" id="codeView"><pre id="codeText"></pre></div>
+      <div class="codeview" id="codeView"><div id="codeLock" style="text-align:center;padding:44px 20px">
+        <div style="font-size:40px">🔒</div><h3 style="margin:10px 0 6px">Code export is a Premium feature</h3>
+        <p style="color:var(--muted);margin:0 auto 18px;max-width:42ch">Free plan mein live preview aur chat edits milte hain. Code copy, HTML download aur GitHub export kisi bhi paid plan (Starter / Pro / Studio) par unlock ho jata hai.</p>
+        <a class="btn primary" href="pricing.html" style="text-decoration:none">See plans — from Rs 499</a></div>
+      <pre id="codeText" hidden></pre></div>
     </div>
   </section>
 </div>
@@ -400,6 +406,19 @@
   </div>
   <p id="authMsg" role="status"></p>
   <p style="font-size:12px">Temporary / disposable email addresses are not allowed.</p>
+ </div>
+</div>
+<div id="githubModal" role="dialog" aria-modal="true" aria-label="Export to GitHub" style="position:fixed;inset:0;background:rgba(35,41,70,.45);backdrop-filter:blur(6px);display:none;place-items:center;z-index:80;padding:18px">
+ <div class="auth-card">
+  <button id="githubClose" type="button" aria-label="Close" style="position:absolute;top:12px;right:12px;border:0;background:transparent;font-size:22px;color:var(--muted);min-height:36px;width:36px">×</button>
+  <h2>Export to GitHub</h2>
+  <p>1) <b>index.html</b> download karo. 2) GitHub par new repository banao. 3) Wahan file upload kar do — phir Settings → Pages se site live.</p>
+  <button class="btn primary" id="ghDownloadBtn" type="button">Download index.html</button>
+  <a class="btn" href="https://github.com/new" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:10px">Create repository on GitHub ↗</a>
+  <label for="ghRepo">Already have a repo? username/repository</label>
+  <input id="ghRepo" type="text" placeholder="e.g. yourname/my-website" autocomplete="off">
+  <button class="btn" id="ghUploadBtn" type="button">Open upload page ↗</button>
+  <p id="ghMsg" role="status"></p>
  </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -451,7 +470,7 @@
       historyEl=$("history"), historyEmpty=$("historyEmpty"),
       frameWrap=$("frameWrap"), stageEmpty=$("stageEmpty"), preview=$("preview"),
       codeView=$("codeView"), codeText=$("codeText"), projTitle=$("projTitle"),
-      copyBtn=$("copyBtn"), downloadBtn=$("downloadBtn"), toastEl=$("toast");
+      copyBtn=$("copyBtn"), downloadBtn=$("downloadBtn"), githubBtn=$("githubBtn"), toastEl=$("toast");
 
   var state = {
     busy:false, code:"", title:"", prompt:"", projectId:null,
@@ -463,7 +482,8 @@
   TEMPLATES.forEach(function(t){
     var b=document.createElement("button");
     b.type="button"; b.className="tpl";
-    b.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+t.icon+'</svg>';
+    var IMG={"Restaurant":"restaurant","Portfolio":"portfolio","Online Shop":"shop","Gym":"gym","Agency":"agency","Coming Soon":"coming-soon"};
+    b.innerHTML='<img src="assets/templates/'+IMG[t.name]+'.jpg" alt="" loading="lazy" onerror="this.remove()"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+t.icon+'</svg>';
     var name=document.createElement("b"); name.textContent=t.name;
     var desc=document.createElement("span"); desc.textContent=t.desc;
     b.appendChild(name); b.appendChild(desc);
@@ -557,13 +577,31 @@
       return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
     });
   }
+  function isPremium(){ return !!(window.SA_AUTH&&SA_AUTH.isPremium&&SA_AUTH.isPremium()); }
+  function refreshExport(){
+    var prem=isPremium(), lock=prem?"":"🔒 ";
+    copyBtn.textContent=lock+"Copy code";
+    downloadBtn.textContent=lock+"Download HTML";
+    githubBtn.textContent=lock+"Export to GitHub";
+    var has=!!state.code;
+    copyBtn.disabled=!has; downloadBtn.disabled=!has; githubBtn.disabled=!has;
+    $("codeLock").style.display=prem?"none":"block";
+    codeText.hidden=!prem;
+  }
+  function premiumGate(){
+    if(isPremium()) return true;
+    toast("Premium feature — koi paid plan lo, code export unlock ho jayega");
+    setView("code");
+    return false;
+  }
+  if(window.SA_AUTH&&SA_AUTH.onChange) SA_AUTH.onChange(function(){ refreshExport(); });
   function showCode(code){
     state.code=code;
     stageEmpty.hidden=true; preview.hidden=false;
     preview.srcdoc=code;
     codeText.textContent=code;
     projTitle.textContent=state.title||"";
-    copyBtn.disabled=false; downloadBtn.disabled=false;
+    refreshExport();
     chatInput.disabled=false; chatBtn.disabled=state.busy;
     chatHint.textContent="Describe a change — colours, sections, prices, text — and the AI rebuilds the full page.";
   }
@@ -589,7 +627,7 @@
   $("devMobile").addEventListener("click",function(){setDevice(true);});
 
   copyBtn.addEventListener("click",function(){
-    if(!state.code) return;
+    if(!state.code||!premiumGate()) return;
     function done(){ toast("Code copied"); }
     if(navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(state.code).then(done,function(){ fallbackCopy(); });
@@ -602,15 +640,34 @@
       document.body.removeChild(ta);
     }
   });
-  downloadBtn.addEventListener("click",function(){
-    if(!state.code) return;
-    var name=(state.title||"my-website").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"my-website";
+  function downloadHtml(filename){
     var blob=new Blob([state.code],{type:"text/html"});
     var a=document.createElement("a");
-    a.href=URL.createObjectURL(blob); a.download=name+".html";
+    a.href=URL.createObjectURL(blob); a.download=filename;
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(function(){ URL.revokeObjectURL(a.href); },4000);
+  }
+  downloadBtn.addEventListener("click",function(){
+    if(!state.code||!premiumGate()) return;
+    var name=(state.title||"my-website").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"my-website";
+    downloadHtml(name+".html");
     toast("Downloaded "+name+".html");
+  });
+
+  githubBtn.addEventListener("click",function(){
+    if(!state.code||!premiumGate()) return;
+    $("githubModal").style.display="grid";
+  });
+  $("githubClose").addEventListener("click",function(){ $("githubModal").style.display="none"; });
+  $("githubModal").addEventListener("click",function(e){ if(e.target.id==="githubModal") $("githubModal").style.display="none"; });
+  $("ghDownloadBtn").addEventListener("click",function(){
+    if(!state.code||!premiumGate()) return;
+    downloadHtml("index.html"); toast("Downloaded index.html — ab GitHub repo mein upload karo");
+  });
+  $("ghUploadBtn").addEventListener("click",function(){
+    var v=$("ghRepo").value.trim().replace(/^https?:\/\/(www\.)?github\.com\//,"").replace(/\.git$/,"").replace(/\/+$/,"");
+    if(!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(v)){ $("ghMsg").textContent="Format: username/repository likho."; return; }
+    window.open("https://github.com/"+v+"/upload/main","_blank","noopener");
   });
 
   /* ---------- chat log ---------- */
@@ -712,7 +769,7 @@
       state.prompt=p; state.title=titleFromPrompt(p); state.projectId=null;
       showCode(html); setView("preview"); persistCurrent();
       chatlog.innerHTML="";
-      addMsg("ai","<b>Done.</b> Your website is live in the preview. Ask for any change below, or copy / download the code.");
+      addMsg("ai","<b>Done.</b> Your website is live in the preview. Ask for any change below. Code download &amp; GitHub export unlock with any paid plan.");
       toast("Website generated");
     }).catch(function(err){
       if(creditRef) window.SA_AUTH.refund(creditRef);

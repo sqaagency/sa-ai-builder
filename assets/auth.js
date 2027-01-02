@@ -90,6 +90,7 @@ window.SA_AUTH={
     });
   },
   balance:function(){return profile?profile.balance:null;},
+  isPremium:function(){if(!profile)return false;var pl=(profile.plan||"free").toLowerCase();if(["starter","pro","studio"].indexOf(pl)<0)return false;if(profile.plan_expires_at&&new Date(profile.plan_expires_at).getTime()<=Date.now())return false;return true;},
   user:function(){return user;},
   profile:function(){return profile;},
   onChange:function(f){listeners.push(f); f(user,profile);}

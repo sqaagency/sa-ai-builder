@@ -42,8 +42,8 @@ function render(){
   c.innerHTML="<h3>"+esc(p.title||"Untitled website")+'</h3><span class="meta">'+fmt(p.date)+'</span><span class="meta" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(p.prompt||"")+"</span>";
   var row=document.createElement("div");row.className="row";
   var open=document.createElement("a");open.className="btn small primary";open.textContent="Open in builder";open.href="builder.html?project="+encodeURIComponent(p.id);
-  var dl=document.createElement("button");dl.className="btn small";dl.textContent="Download";
-  dl.onclick=function(){var name=(p.title||"my-website").toLowerCase().replace(/[^a-z0-9]+/g,"-")||"my-website";
+  var dl=document.createElement("button");dl.className="btn small";dl.textContent=(window.SA_AUTH&&SA_AUTH.isPremium())?"Download":"🔒 Download";
+  dl.onclick=function(){if(!(window.SA_AUTH&&SA_AUTH.isPremium())){location.href="pricing.html";return;}var name=(p.title||"my-website").toLowerCase().replace(/[^a-z0-9]+/g,"-")||"my-website";
    var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([p.code],{type:"text/html"}));a.download=name+".html";a.click();};
   var del=document.createElement("button");del.className="btn small";del.textContent="Delete";
   del.onclick=function(){if(!confirm("Delete this project?"))return;
@@ -56,6 +56,7 @@ if(window.SA_AUTH)SA_AUTH.onChange(function(user,profile){
  document.getElementById("creditText").textContent=user?("Credits: "+(profile?profile.balance:"…")):"Login for free credits";
  if(profile){document.getElementById("inviteLink").value=location.origin+location.pathname.replace(/[^/]*$/,"")+"?ref="+profile.referral_code;
  document.getElementById("planText").textContent=(profile.plan||"free")+(profile.plan_expires_at?(" · until "+new Date(profile.plan_expires_at).toLocaleDateString()):"");}
+ render();
  if(!user)document.getElementById("dashNote").innerHTML='Projects are saved in this browser. <a href="login.html"><b>Login</b></a> to get 10 free credits daily.';
 });
 document.getElementById("inviteBtn2").onclick=function(){

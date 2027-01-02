@@ -17,9 +17,13 @@
 <div class="dash-layout"><div class="proj-grid" id="projGrid" style="padding:26px 0 0"></div>
 <aside class="card invite-side"><span class="plan-tag">Invite &amp; earn</span>
 <h3 style="margin:12px 0 6px">Invite friends, get +10 each</h3>
-<p>Share your personal link. When a friend creates an account, you both receive <b>+10 credits</b>.</p>
+<p>Share your personal link. When a friend creates an account, you both receive <b>+10 credits</b>. Aur jab woh friend <b>kabhi bhi</b> — 2 saal baad bhi — pehla paid plan buy kare, aap ko <b>+50 credits</b> milenge (ek dafa per friend).</p>
 <input id="inviteLink" readonly value="Login to get your invite link">
 <button class="btn primary" id="inviteBtn2" type="button" style="width:100%">Share invite link</button>
+<div style="margin-top:18px;border-top:1px solid var(--line2,#eee);padding-top:14px">
+<h3 style="margin:0 0 6px">🌐 Domain &amp; hosting</h3>
+<p id="domStatus">Custom domain connect karna paid plan feature hai.</p>
+<button class="btn" id="domBtn" type="button" style="width:100%">🔒 Connect domain</button></div>
 <p style="margin-top:14px">Your plan: <b id="planText">Free</b><br><a href="pricing.html">See plans →</a></p></aside></div>
 </main><footer class="site"><div class="in">
 <a class="logo" href="index.html"><span class="mark"><img src="logo-mark.png" alt=""></span><span><b>SA CREATE</b></span></a>
@@ -56,9 +60,21 @@ if(window.SA_AUTH)SA_AUTH.onChange(function(user,profile){
  document.getElementById("creditText").textContent=user?("Credits: "+(profile?profile.balance:"…")):"Login for free credits";
  if(profile){document.getElementById("inviteLink").value=location.origin+location.pathname.replace(/[^/]*$/,"")+"?ref="+profile.referral_code;
  document.getElementById("planText").textContent=(profile.plan||"free")+(profile.plan_expires_at?(" · until "+new Date(profile.plan_expires_at).toLocaleDateString()):"");}
- render();
+ render(); refreshDomain();
  if(!user)document.getElementById("dashNote").innerHTML='Projects are saved in this browser. <a href="login.html"><b>Login</b></a> to get 10 free credits daily.';
 });
+function refreshDomain(){
+ var prem=window.SA_AUTH&&SA_AUTH.isPremium();
+ var b=document.getElementById("domBtn"),s=document.getElementById("domStatus");
+ var saved={}; try{saved=JSON.parse(localStorage.getItem("sa-create-domain")||"{}");}catch(e){}
+ b.textContent=(prem?"":"🔒 ")+"Connect domain";
+ s.textContent=saved.domain?("Connected: "+saved.domain+" ("+(saved.hosting||"hosting")+")"):(prem?"Apna custom domain aur hosting connect karo.":"Custom domain connect karna paid plan feature hai.");
+}
+document.getElementById("domBtn").onclick=function(){
+ if(!(window.SA_AUTH&&SA_AUTH.isPremium())){location.href="pricing.html";return;}
+ location.href="builder.html?connect=domain";
+};
+refreshDomain();
 document.getElementById("inviteBtn2").onclick=function(){
  var p=window.SA_AUTH&&SA_AUTH.profile();
  if(!p){location.href="login.html";return;}

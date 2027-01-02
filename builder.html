@@ -368,6 +368,7 @@
       <button class="btn small" id="copyBtn" type="button" disabled>🔒 Copy code</button>
       <button class="btn small" id="downloadBtn" type="button" disabled>🔒 Download HTML</button>
       <button class="btn small" id="githubBtn" type="button" disabled>🔒 Export to GitHub</button>
+      <button class="btn small" id="domainBtn" type="button">🔒 Connect domain</button>
     </div>
 
     <div class="stage" id="stage">
@@ -381,7 +382,7 @@
       </div>
       <div class="codeview" id="codeView"><div id="codeLock" style="text-align:center;padding:44px 20px">
         <div style="font-size:40px">🔒</div><h3 style="margin:10px 0 6px">Code export is a Premium feature</h3>
-        <p style="color:var(--muted);margin:0 auto 18px;max-width:42ch">Free plan mein live preview aur chat edits milte hain. Code copy, HTML download aur GitHub export kisi bhi paid plan (Starter / Pro / Studio) par unlock ho jata hai.</p>
+        <p style="color:var(--muted);margin:0 auto 18px;max-width:42ch">Free plan mein live preview aur chat edits milte hain. Code copy, HTML download, GitHub export aur custom domain/hosting connect kisi bhi paid plan (Starter / Pro / Studio) par unlock ho jata hai.</p>
         <a class="btn primary" href="pricing.html" style="text-decoration:none">See plans — from Rs 499</a></div>
       <pre id="codeText" hidden></pre></div>
     </div>
@@ -393,7 +394,7 @@
   <button id="authClose" type="button" aria-label="Close">×</button>
   <h2>SA CREATE</h2>
   <p>Login or create your free account with an email code. No password to remember.</p>
-  <div class="credits-note"><b>Free credits:</b> 10 every day + 5 on your first account. Invite a friend — you both get +10.</div>
+  <div class="credits-note"><b>Free credits:</b> 10 every day + 5 on your first account. Invite a friend — you both get +10. Friend kabhi bhi plan buy kare to aap ko +50 credits.</div>
   <label for="authEmail">Email</label>
   <input id="authEmail" type="email" autocomplete="email" placeholder="you@gmail.com">
   <label for="authRef">Referral code (optional)</label>
@@ -419,6 +420,27 @@
   <input id="ghRepo" type="text" placeholder="e.g. yourname/my-website" autocomplete="off">
   <button class="btn" id="ghUploadBtn" type="button">Open upload page ↗</button>
   <p id="ghMsg" role="status"></p>
+ </div>
+</div>
+<div id="domainModal" role="dialog" aria-modal="true" aria-label="Connect custom domain and hosting" style="position:fixed;inset:0;background:rgba(35,41,70,.45);backdrop-filter:blur(6px);display:none;place-items:center;z-index:80;padding:18px">
+ <div class="auth-card" style="max-height:92vh;overflow:auto">
+  <button id="domainClose" type="button" aria-label="Close" style="position:absolute;top:12px;right:12px;border:0;background:transparent;font-size:22px;color:var(--muted);min-height:36px;width:36px">×</button>
+  <h2>🌐 Connect domain &amp; hosting</h2>
+  <p>Paid plan feature. Apna domain likho, hosting choose karo, phir DNS records domain panel mein add karo.</p>
+  <label for="domName">Custom domain</label>
+  <input id="domName" type="text" placeholder="e.g. www.myshop.com" autocomplete="off">
+  <label for="domHost">Hosting</label>
+  <select id="domHost" style="width:100%;font:inherit;padding:12px 14px;border-radius:12px;border:1px solid var(--line2,#ddd);background:#fff">
+   <option>GitHub Pages</option><option>Cloudflare Pages</option><option>Vercel</option><option>Netlify</option><option>Other hosting</option></select>
+  <div id="dnsBox" style="text-align:left;background:rgba(120,90,255,.07);border-radius:12px;padding:14px;margin:14px 0;font-size:14px;line-height:1.7">
+   <b>DNS instructions</b><br>
+   1) Domain panel (Hostinger / Cloudflare / jahan domain hai) mein <b>DNS</b> kholo.<br>
+   2) <b>www</b> ke liye CNAME record: Host <code>www</code> → Value <code id="dnsTarget">sqaagency.github.io</code><br>
+   3) Bina www (apex) ke liye hosting panel jo A records de, wohi add karo.<br>
+   4) Hosting panel mein yehi domain add karke HTTPS/SSL on karo. DNS ko 10 min–24 hours lag sakte hain.
+  </div>
+  <button class="btn primary" id="domSaveBtn" type="button" style="width:100%">Save domain connection</button>
+  <p id="domMsg" role="status"></p>
  </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -585,6 +607,7 @@
     githubBtn.textContent=lock+"Export to GitHub";
     var has=!!state.code;
     copyBtn.disabled=!has; downloadBtn.disabled=!has; githubBtn.disabled=!has;
+    var db=$("domainBtn"); if(db)db.textContent=(prem?"":"🔒 ")+"Connect domain";
     $("codeLock").style.display=prem?"none":"block";
     codeText.hidden=!prem;
   }
@@ -654,6 +677,33 @@
     toast("Downloaded "+name+".html");
   });
 
+  if(new URLSearchParams(location.search).get("connect")==="domain"){ setTimeout(function(){ if(isPremium())$("domainBtn").click(); },800); }
+  $("domainBtn").addEventListener("click",function(){
+    if(!premiumGate()) return;
+    var saved={}; try{saved=JSON.parse(localStorage.getItem("sa-create-domain")||"{}");}catch(e){}
+    if(saved.domain)$("domName").value=saved.domain;
+    if(saved.hosting)$("domHost").value=saved.hosting;
+    $("domainModal").style.display="grid";
+  });
+  $("domainClose").addEventListener("click",function(){ $("domainModal").style.display="none"; });
+  $("domainModal").addEventListener("click",function(e){ if(e.target.id==="domainModal") $("domainModal").style.display="none"; });
+  $("domHost").addEventListener("change",function(){
+    var t={"GitHub Pages":"sqaagency.github.io","Cloudflare Pages":"your-project.pages.dev","Vercel":"cname.vercel-dns.com","Netlify":"your-site.netlify.app","Other hosting":"hosting panel se mila CNAME target"};
+    $("dnsTarget").textContent=t[this.value]||t["Other hosting"];
+  });
+  $("domSaveBtn").addEventListener("click",function(){
+    if(!premiumGate()) return;
+    var d=$("domName").value.trim().toLowerCase().replace(/^https?:\/\//,"").replace(/\/+$/,"");
+    if(!/^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d)){ $("domMsg").textContent="Sahi domain likho, e.g. www.myshop.com"; return; }
+    var rec={domain:d,hosting:$("domHost").value,saved_at:new Date().toISOString()};
+    try{localStorage.setItem("sa-create-domain",JSON.stringify(rec));}catch(e){}
+    $("domMsg").textContent="Saved: "+d+" ("+rec.hosting+"). Ab DNS records add karo.";
+    toast("Domain connection saved");
+    var sb=window.SA_AUTH&&SA_AUTH.client&&SA_AUTH.client(), u=window.SA_AUTH&&SA_AUTH.user();
+    if(sb&&u){ sb.from("sa_create_domains").upsert({user_id:u.id,domain:d,hosting:rec.hosting},{onConflict:"user_id,domain"}).then(function(r){
+      if(!r.error)$("domMsg").textContent="Saved to your account: "+d+". Ab DNS records add karo.";
+    }); }
+  });
   githubBtn.addEventListener("click",function(){
     if(!state.code||!premiumGate()) return;
     $("githubModal").style.display="grid";

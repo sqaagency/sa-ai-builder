@@ -429,7 +429,7 @@
 <script>
 (function(){
   "use strict";
-  var API = "https://text.pollinations.ai/openai";
+  /* Generation: Supabase Edge Function proxy (OpenRouter free models, key server-side only) */
   var LS_KEY = "sa-ai-builder-projects";
 
   var SYSTEM_GENERATE =
@@ -690,36 +690,13 @@
     return s.trim();
   }
   function callAI(system,user){
-    return fetch(API,{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({model:"openai",messages:[
-        {role:"system",content:system},
-        {role:"user",content:user}
-      ]})
-    }).then(function(res){
-      return res.text().then(function(text){
-        var data=null;
-        try{ data=JSON.parse(text); }catch(e){}
-        if(!res.ok){
-          var msg=(data&&data.error&&data.error.message)||("AI service error (HTTP "+res.status+").");
-          if(res.status===402){
-            msg+=" The free limit is reached — wait for it to reset, then retry.";
-          } else if(res.status===429){
-            msg+=" Too many requests — wait about 45 seconds, then retry.";
-          }
-          throw new Error(msg);
-        }
-        var content=data&&data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
-        if(!content) throw new Error("The AI returned an empty reply. Please retry.");
-        var html=cleanHtml(content);
-        if(!/<!DOCTYPE|<html/i.test(html)){
-          throw new Error("The AI reply was not a valid website this time. Please retry — a shorter, clearer prompt helps.");
-        }
-        return html;
-      });
-    },function(){
-      throw new Error("Could not reach the free AI service. Check your internet connection and retry.");
+    if(!window.SA_AUTH||!SA_AUTH.generate) return Promise.reject(new Error("Accounts service unavailable. Retry in a moment."));
+    return SA_AUTH.generate(system,user).then(function(content){
+      var html=cleanHtml(content);
+      if(!/<!DOCTYPE|<html/i.test(html)){
+        throw new Error("The AI reply was not a valid website this time. Please retry \u2014 a shorter, clearer prompt helps.");
+      }
+      return html;
     });
   }
 
@@ -762,17 +739,13 @@
     hideError();
     state.lastAction=doGenerate;
     setBusy(true,"Building your website…");
-    var creditRef=null;
-    window.SA_AUTH.requireCredit().then(function(ref){ creditRef=ref;
-      return callAI(SYSTEM_GENERATE,"Build this website: "+p);
-    }).then(function(html){
+    callAI(SYSTEM_GENERATE,"Build this website: "+p).then(function(html){
       state.prompt=p; state.title=titleFromPrompt(p); state.projectId=null;
       showCode(html); setView("preview"); persistCurrent();
       chatlog.innerHTML="";
       addMsg("ai","<b>Done.</b> Your website is live in the preview. Ask for any change below. Code download &amp; GitHub export unlock with any paid plan.");
       toast("Website generated");
     }).catch(function(err){
-      if(creditRef) window.SA_AUTH.refund(creditRef);
       if(err.message!=="LOGIN_REQUIRED") showError(err.message);
     }).then(function(){ setBusy(false); });
   }
@@ -789,15 +762,11 @@
     setBusy(true,"Applying your change…");
     var user="Current website code:\n"+state.code+"\n\nChange requested: "+instruction+
              "\nReturn the full updated HTML only.";
-    var creditRef=null;
-    window.SA_AUTH.requireCredit().then(function(ref){ creditRef=ref;
-      return callAI(SYSTEM_EDIT,user);
-    }).then(function(html){
+    callAI(SYSTEM_EDIT,user).then(function(html){
       showCode(html); setView("preview"); persistCurrent();
       addMsg("ai","<b>Updated.</b> Preview refreshed with your change.");
       toast("Website updated");
     }).catch(function(err){
-      if(creditRef) window.SA_AUTH.refund(creditRef);
       if(err.message==="LOGIN_REQUIRED"){ chatInput.value=instruction; return; }
       var d=addMsg("ai","<b>Could not update.</b> "+escapeHtml(err.message)+
         (state.code.length>9000?" (This page's code is long, which can hit the free AI reply limit — try a smaller change.)":""));

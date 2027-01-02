@@ -83,6 +83,34 @@ window.SA_AUTH={
       return ref;
     });
   },
+
+  generate:function(system,userPrompt){
+    if(!sb)return Promise.reject(new Error("Accounts service unavailable. Retry in a moment."));
+    if(!user){openModal("Login or create a free account to generate. You get 10 free credits daily + 5 on signup.");return Promise.reject(new Error("LOGIN_REQUIRED"));}
+    return sb.auth.getSession().then(function(res){
+      var session=res.data.session;
+      if(!session)throw new Error("LOGIN_REQUIRED");
+      return fetch(SUPABASE_URL+"/functions/v1/sa-create-ai",{
+        method:"POST",
+        headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token},
+        body:JSON.stringify({system:system,user:userPrompt})
+      });
+    }).then(function(res){
+      return res.text().then(function(text){
+        var data=null; try{data=JSON.parse(text);}catch(e){}
+        if(data&&typeof data.balance==="number"&&profile){profile.balance=data.balance;render();}
+        if(!res.ok){
+          if(res.status===401)throw new Error("LOGIN_REQUIRED");
+          throw new Error((data&&data.error)||("AI service error (HTTP "+res.status+"). Your credit was refunded."));
+        }
+        if(!data||!data.html)throw new Error("The AI returned an empty reply. Your credit was refunded \u2014 please retry.");
+        return data.html;
+      });
+    },function(err){
+      if(err&&err.message==="LOGIN_REQUIRED")throw err;
+      throw new Error("Could not reach the AI service. Check your internet connection and retry.");
+    });
+  },
   refund:function(ref){
     if(!ref||!user)return;
     sb.rpc("sa_create_refund",{p_ref:ref}).then(function(res){

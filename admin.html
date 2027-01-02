@@ -1,14 +1,28 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>SA CREATE Admin — Users & Credits</title>
-<link rel="icon" href="logo.png">
-<style>body{font-family:system-ui,sans-serif;margin:0;padding:24px;background:#f4f7fc;color:#232946}
-h1{font-size:22px}.card{background:#fff;border:1px solid #dbe2f5;border-radius:16px;padding:18px;margin:16px 0}
-input,button,select{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid #c6cfee}
-button{background:linear-gradient(120deg,#5db9f5,#b07fe8,#eda3c8);color:#fff;border:0;font-weight:800;cursor:pointer}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px;border-bottom:1px solid #e6ebfa}
-#msg{color:#5b6486}</style></head><body>
-<p><a href="index.html">← SA CREATE Home</a> · <a href="builder.html">Builder</a> · <a href="dashboard.html">My Projects</a></p><h1>SA CREATE Admin — Users &amp; Credits</h1>
+<link rel="icon" href="logo.png"><link rel="stylesheet" href="assets/site.css"><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 70px}.topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.topbar h1{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(28px,4vw,42px);margin:18px 0 4px;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0 0 22px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:22px;margin:0 0 16px;box-shadow:var(--shadow)}
+.card h2{font-family:"Bricolage Grotesque",sans-serif;margin:0 0 14px;font-size:21px}
+label{display:block;font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);margin:12px 0 6px}
+input,select{width:100%;font:inherit;padding:12px 14px;border-radius:12px;border:1px solid var(--line2);background:#fff;color:var(--text)}
+button{font:inherit;padding:11px 18px;border-radius:12px;border:0;background:var(--grad);color:#fff;font-weight:800;cursor:pointer;margin-top:14px}
+button.ghost{background:#fff;color:var(--text);border:1px solid var(--line2)}button.danger{background:#e5484d}
+button.ok{background:#1fa97a}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>*{flex:1}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #e6ebfa;vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint)}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;background:#fff3d6;color:#8a6100}
+.badge.approved{background:#dcf5ea;color:#0d7a52}.badge.rejected{background:#fde3e3;color:#b42318}
+.pay img{max-width:180px;border-radius:12px;border:1px solid var(--line2);display:block;margin-top:8px}
+#msg{color:var(--muted);font-weight:700}.scroll{overflow-x:auto}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}.wrap{padding:18px 14px 50px}}
+</style></head><body>
+<header><a class="logo" href="index.html"><span class="mark"><img src="logo-mark.png" alt=""></span><span><b>SA CREATE</b><small>Admin Panel</small></span></a><nav class="mainnav"><a href="index.html">Home</a><a href="builder.html">Builder</a><a href="dashboard.html">My Projects</a><a href="pricing.html">Pricing</a></nav></header>
+<div class="wrap"><h1>Admin — Payments, Users &amp; Credits</h1><p class="sub">Payment screenshot dekho, Approve karo — chosen plan ke credits user ko auto mil jayenge aur plan 30 din activate ho jayega.</p>
 <div class="card" id="loginCard">
  <p>Login with <b>sqaagency@gmail.com</b> email code.</p>
  <input id="email" type="email" value="sqaagency@gmail.com" autocomplete="email">
@@ -17,20 +31,19 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
  <button id="verifyBtn" type="button">Verify</button></span>
  <p id="msg" role="status"></p>
 </div>
-<div class="card" id="panel" style="display:none">
+<div id="panel" style="display:none"><div class="card"><h2>Payments — Approve / Reject</h2><div id="payments">Loading…</div></div><div class="grid2"><div class="card">
  <h2>Give credits</h2>
  <input id="adjEmail" type="email" placeholder="user@email.com">
  <input id="adjAmount" type="number" placeholder="+10 or -5" style="width:110px">
  <button id="adjBtn" type="button">Apply credits</button>
- <h2>Set paid plan</h2>
+ </div><div class="card"><h2>Set paid plan manually</h2>
  <input id="planEmail" type="email" placeholder="user@email.com">
  <select id="planSel"><option value="free">Free</option><option value="starter">Starter — Rs 499 · 100 credits</option><option value="pro">Pro — Rs 999 · 300 credits</option><option value="studio">Studio — Rs 1,999 · 800 credits</option></select>
  <button id="planBtn" type="button">Activate plan</button>
  <button id="refreshBtn" type="button">Refresh</button>
- <p>Plan activate karne se credits foran add + 30 din expiry set ho jati hai. Pehle Supabase mein <b>plans-setup.sql</b> run karna zaroori hai.</p>
- <h2>Users</h2><div id="users"></div>
- <h2>Recent credit activity</h2><div id="ledger"></div>
-</div>
+ <p style="color:var(--muted)">Manual plan activate par credits foran add + 30 din expiry.</p></div></div>
+ <div class="card"><h2>Users</h2><div class="scroll" id="users"></div></div>
+ <div class="card"><h2>Recent credit activity</h2><div class="scroll" id="ledger"></div></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 var sb=window.supabase.createClient("https://vrguzimexivngemtffxe.supabase.co","sb_publishable_y8SE08yxx42L0ZnGAH-yxg_i87uZpO0");
@@ -60,12 +73,35 @@ $("planBtn").onclick=function(){
 };
 $("refreshBtn").onclick=load;
 window.fillUser=function(e){$("adjEmail").value=e;$("planEmail").value=e;window.scrollTo({top:0,behavior:"smooth"});};
+window.reviewPay=function(id,ok){
+  if(!confirm(ok?"Approve payment? Credits auto add ho jayenge.":"Reject payment?"))return;
+  sb.rpc("sa_create_admin_review_payment",{p_id:id,p_approve:ok}).then(function(r){
+    $("msg").textContent=r.error?r.error.message:(ok?("Approved: "+r.data.plan+" · +"+r.data.credits_added+" credits · balance "+r.data.balance):"Rejected"); load();
+  });
+};
+function loadPayments(){
+  sb.from("sa_create_payments").select("*").order("created_at",{ascending:false}).limit(100).then(function(res){
+    if(res.error){$("payments").textContent=res.error.message+" — payment-setup.sql run karo.";return;}
+    if(!res.data.length){$("payments").innerHTML="<p style='color:var(--muted)'>Abhi koi payment nahi ayi.</p>";return;}
+    $("payments").innerHTML=res.data.map(function(p){
+      return "<div class='pay' style='border-top:1px solid #e6ebfa;padding:14px 0'><b>"+esc(p.plan.toUpperCase())+" — Rs "+p.amount+"</b> <span class='badge "+esc(p.status)+"'>"+esc(p.status)+"</span><br>"+
+      esc(p.customer_name)+" · "+esc(p.email)+" · WhatsApp "+esc(p.whatsapp)+"<br>"+esc(p.method)+" · Trx "+esc(p.transaction_id)+" · "+esc(String(p.created_at).slice(0,16).replace("T"," "))+
+      "<div data-shot='"+esc(p.screenshot_path)+"'></div>"+
+      (p.status==="pending"?"<button class='ok' type='button' onclick=\"reviewPay('"+p.id+"',true)\">Approve — credits auto add</button> <button class='danger' type='button' onclick=\"reviewPay('"+p.id+"',false)\">Reject</button>":"")+"</div>";
+    }).join("");
+    document.querySelectorAll("[data-shot]").forEach(function(el){
+      sb.storage.from("sa-create-payments").createSignedUrl(el.getAttribute("data-shot"),3600).then(function(r){
+        if(r.data)el.innerHTML="<a href='"+r.data.signedUrl+"' target='_blank' rel='noopener'><img src='"+r.data.signedUrl+"' alt='Payment screenshot'></a>";
+      });
+    });
+  });
+}
 function load(){
   sb.auth.getSession().then(function(r){
     var u=r.data.session&&r.data.session.user;
     if(!u)return;
     if(u.email!=="sqaagency@gmail.com"){$("msg").textContent="Admin only: sqaagency@gmail.com";return;}
-    $("panel").style.display="block";
+    $("panel").style.display="block"; loadPayments();
     sb.from("sa_create_profiles").select("email,balance,referral_code,created_at,plan,plan_expires_at").order("created_at",{ascending:false}).limit(200)
     .then(function(res){
       if(res.error){$("users").textContent=res.error.message;return;}

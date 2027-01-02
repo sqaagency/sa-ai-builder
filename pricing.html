@@ -17,15 +17,56 @@
 <a class="btn primary" href="login.html">Create free account</a></div>
 <div class="card price-card"><span class="plan-tag">Starter</span><h3>Starter</h3><div class="amt">Rs 499<span style="font-size:15px;color:var(--muted)">/month</span></div><p>For freelancers</p>
 <ul><li>100 credits / month</li><li>Everything in Free</li><li>Priority generation queue</li><li>All templates</li></ul>
-<a class="btn" href="login.html">Get Starter</a></div>
+<a class="btn" href="#pay">Get Starter</a></div>
 <div class="card price-card hot"><span class="plan-tag">Most popular</span><h3>Pro</h3><div class="amt">Rs 999<span style="font-size:15px;color:var(--muted)">/month</span></div><p>For businesses &amp; creators</p>
 <ul><li>300 credits / month</li><li>Everything in Starter</li><li>Faster generations</li><li>Premium templates</li></ul>
-<a class="btn primary" href="login.html">Get Pro</a></div>
+<a class="btn primary" href="#pay">Get Pro</a></div>
 <div class="card price-card"><span class="plan-tag">Studio</span><h3>Studio</h3><div class="amt">Rs 1,999<span style="font-size:15px;color:var(--muted)">/month</span></div><p>For agencies &amp; teams</p>
 <ul><li>800 credits / month</li><li>Everything in Pro</li><li>Highest priority</li><li>Agency support</li></ul>
-<a class="btn" href="login.html">Get Studio</a></div>
+<a class="btn" href="#pay">Get Studio</a></div>
 </div>
-<p style="text-align:center;color:var(--muted)">Paid plan activate karne ke liye account bana kar SQA Agency se rabta karein — admin aapka plan on kar dega aur credits foran add ho jayenge.</p>
+<p style="text-align:center;color:var(--muted)">Account email wohi rakho jo SA CREATE login hai — approve hote hi credits usi account mein auto add honge.</p>
+<section class="block" id="pay"><h2>Pay &amp; activate your plan</h2><p class="lead">Plan choose karo, neeche diye account par payment bhejo, phir proof submit karo. Admin approve karte hi credits auto add ho jayenge.</p>
+<div class="grid">
+<div class="card"><h3>EasyPaisa</h3><p>Title: <b>AQIB ASIF</b></p><p style="word-break:break-all"><b>PK87TMFB0000000060538896</b></p><button class="btn small" type="button" data-copy="PK87TMFB0000000060538896">Copy IBAN</button></div>
+<div class="card"><h3>JazzCash</h3><p>Title: <b>AQIB ASIF</b></p><p style="word-break:break-all"><b>PK27JCMA2110923107262176</b></p><button class="btn small" type="button" data-copy="PK27JCMA2110923107262176">Copy IBAN</button></div>
+<div class="card"><h3>Nayapay</h3><p>Title: <b>AQIB ASIF</b></p><p style="word-break:break-all"><b>PK39NAYA1234503107262176</b></p><button class="btn small" type="button" data-copy="PK39NAYA1234503107262176">Copy IBAN</button></div>
+</div>
+<form id="payForm" class="card" style="max-width:640px;margin:22px auto 60px;text-align:left">
+<h3>Submit payment proof</h3>
+<label>Plan</label><select id="pfPlan" required><option value="starter">Starter — Rs 499 · 100 credits</option><option value="pro" selected>Pro — Rs 999 · 300 credits</option><option value="studio">Studio — Rs 1,999 · 800 credits</option></select>
+<label>Your name</label><input id="pfName" required maxlength="100" placeholder="Full name">
+<label>Account email (same as SA CREATE login)</label><input id="pfEmail" type="email" required placeholder="you@gmail.com">
+<label>WhatsApp number</label><input id="pfWa" required maxlength="20" placeholder="03xx xxxxxxx">
+<label>Payment method</label><select id="pfMethod" required><option>EasyPaisa</option><option>JazzCash</option><option>Nayapay</option></select>
+<label>Transaction ID</label><input id="pfTrx" required minlength="4" maxlength="64" placeholder="Transaction ID">
+<label>Payment screenshot</label><input id="pfShot" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required>
+<p id="pfMsg" style="color:var(--muted)"></p>
+<button class="btn primary" type="submit" style="width:100%">Submit payment proof</button>
+</form>
+<style>#payForm label{display:block;font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);margin:14px 0 6px}#payForm input,#payForm select{width:100%;font:inherit;padding:12px 14px;border-radius:12px;border:1px solid var(--line2);background:#fff;color:var(--text)}</style>
+<script>
+document.querySelectorAll("[data-copy]").forEach(function(b){b.onclick=function(){navigator.clipboard.writeText(b.getAttribute("data-copy"));b.textContent="Copied";setTimeout(function(){b.textContent="Copy IBAN";},1500);};});
+(function(){
+var sb=window.supabase.createClient("https://vrguzimexivngemtffxe.supabase.co","sb_publishable_y8SE08yxx42L0ZnGAH-yxg_i87uZpO0");
+var amounts={starter:499,pro:999,studio:1999};
+document.getElementById("payForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ var msg=document.getElementById("pfMsg"),f=document.getElementById("pfShot").files[0];
+ if(!f){msg.textContent="Screenshot lagao.";return;}
+ if(f.size>5242880){msg.textContent="Screenshot 5MB se chhota rakho.";return;}
+ msg.textContent="Uploading…";
+ var path="proofs/"+Date.now()+"-"+Math.random().toString(36).slice(2,10);
+ sb.storage.from("sa-create-payments").upload(path,f).then(function(up){
+  if(up.error){msg.textContent=up.error.message;return;}
+  sb.from("sa_create_payments").insert({plan:document.getElementById("pfPlan").value,amount:amounts[document.getElementById("pfPlan").value],customer_name:document.getElementById("pfName").value.trim(),email:document.getElementById("pfEmail").value.trim().toLowerCase(),whatsapp:document.getElementById("pfWa").value.trim(),method:document.getElementById("pfMethod").value,transaction_id:document.getElementById("pfTrx").value.trim(),screenshot_path:path}).then(function(r){
+   msg.textContent=r.error?r.error.message:"Payment proof mil gaya. Admin approve karte hi credits auto add ho jayenge.";
+   if(!r.error)e.target.reset();
+  });
+ });
+});
+})();
+</script></section>
 <section class="block"><h2>Questions</h2><p class="lead">How credits work, in plain words.</p>
 <div class="faq">
 <details><summary>How many websites can I build free?</summary><p>Every generation or edit uses 1 credit. With 10 free credits daily you can build and refine several websites every day, plus 5 extra on your first day.</p></details>
